@@ -55,7 +55,9 @@ public partial class StartUpMenu : UserControl
             }
 
             _fileHistorySubscription?.Dispose();
-            _fileHistorySubscription = viewModel.GlobalSettings.IsFileHistoryEnabled.Subscribe(isEnabled =>
+            // The record's value until the settings are published, as the menu shows before they are
+            _fileHistorySubscription = viewModel.AppSettings.Observe(static s => s.IsFileHistoryEnabled.AsObservable(),
+                    static () => Settings.Navigation.IsFileHistoryEnabled).Subscribe(isEnabled =>
                 {
                     if (Dispatcher.UIThread.CheckAccess())
                     {
