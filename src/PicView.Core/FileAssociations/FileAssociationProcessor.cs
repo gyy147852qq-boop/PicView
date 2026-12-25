@@ -158,8 +158,9 @@ public static class FileAssociationProcessor
         }
     }
 
-    private static async Task<bool> HandleDirectAssociations(List<FileTypeGroup> groups)
+    internal static async Task<bool> HandleDirectAssociations(List<FileTypeGroup> groups)
     {
+        var allSucceeded = true;
         foreach (var group in groups)
         {
             foreach (var fileType in group.FileTypes)
@@ -183,18 +184,26 @@ public static class FileAssociationProcessor
 
                         if (fileType.IsSelected.CurrentValue.Value)
                         {
-                            await FileAssociationManager.AssociateFile(cleanExt, fileType.Description).ConfigureAwait(false);
+                            if (!await FileAssociationManager.AssociateFile(cleanExt, fileType.Description).ConfigureAwait(false))
+                            {
+                                allSucceeded = false;
+                            }
                         }
                         else
                         {
-                            await FileAssociationManager.UnassociateFile(cleanExt).ConfigureAwait(false);
+                            var isAssociated = await FileAssociationManager.IsFileAssociated(cleanExt).ConfigureAwait(false);
+                            if (isAssociated &&
+                                !await FileAssociationManager.UnassociateFile(cleanExt).ConfigureAwait(false))
+                            {
+                                allSucceeded = false;
+                            }
                         }
                     }
                 }
             }
         }
 
-        return true;
+        return allSucceeded;
     }
 
     private static async Task ProcessAssociationFile(string filePath)
