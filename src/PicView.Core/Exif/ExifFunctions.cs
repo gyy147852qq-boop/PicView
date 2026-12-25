@@ -249,7 +249,8 @@ public static class ExifFunctions
         }
 
         // Handle decimal format
-        if (!double.TryParse(input, CultureInfo.InvariantCulture, out var val))
+        if (!double.TryParse(input, CultureInfo.InvariantCulture, out var val) ||
+            !double.IsFinite(val) || val < 0)
         {
             return false;
         }
@@ -291,7 +292,7 @@ public static class ExifFunctions
         }
 
         // Handle decimal format
-        if (!double.TryParse(input, CultureInfo.InvariantCulture, out var val))
+        if (!double.TryParse(input, CultureInfo.InvariantCulture, out var val) || !double.IsFinite(val))
         {
             return false;
         }
